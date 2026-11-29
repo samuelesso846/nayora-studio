@@ -70,7 +70,7 @@ Deno.serve(async (req) => {
   }
 
   const supabaseUrl = Deno.env.get("SUPABASE_URL");
-  const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+  const serviceKey = Deno.env.get("SERVICE_ROLE_KEY");
   const rateSalt = Deno.env.get("RATE_LIMIT_SALT");
   if (!supabaseUrl || !serviceKey || !rateSalt) {
     return json({ ok: false, error: "Le service de réception n'est pas encore configuré." }, 503, origin);
