@@ -195,6 +195,10 @@ Deno.serve(async (req: Request) => {
     return reply({ ok: false, error: "JSON invalide." }, 400, origin);
   }
 
+  if (payload.consent !== true) {
+    return reply({ ok: false, error: "Votre accord est requis avant le traitement du brief par le moteur IA." }, 422, origin);
+  }
+
   const action = text(payload.action, 20);
   const task = buildTask(action, isRecord(payload.input) ? payload.input : {});
   if (!task) return reply({ ok: false, error: "Brief incomplet ou type de génération inconnu." }, 422, origin);
