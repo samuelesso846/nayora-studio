@@ -1,2 +1,5 @@
 [functions.submit-brief]
 verify_jwt = false
+
+[functions.nayora-ai]
+verify_jwt = false
