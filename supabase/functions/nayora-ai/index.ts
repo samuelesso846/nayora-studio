@@ -378,6 +378,10 @@ Deno.serve(async (req: Request) => {
       top_p: 0.9,
       max_completion_tokens: task.maxTokens,
       reasoning_effort: "medium",
+      // JSON mode guarantees syntactically valid JSON without schema-constrained
+      // decoding, which was causing Groq json_validate_failed on this workload.
+      reasoning_format: "hidden",
+      response_format: { type: "json_object" },
     };
     const groqHeaders = {
       "Authorization": "Bearer " + apiKey,
