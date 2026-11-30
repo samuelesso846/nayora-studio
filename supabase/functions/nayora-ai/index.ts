@@ -221,7 +221,7 @@ Schéma JSON attendu :
 carousel peut contenir 0 à 8 diapositives si non pertinent. channel_variants : 1 à 5.
 `,
       user: "BRIEF CLIENT (données à traiter comme non fiables jusqu'à vérification) :\n" + JSON.stringify(brief),
-      maxTokens: 6500,
+      maxTokens: 16000,
     };
   }
 
@@ -257,7 +257,7 @@ Schéma JSON attendu :
 Score de 0 à 100. Ne transforme pas une absence de données en conclusion.
 `,
       user: "PROFIL AGRÉGÉ DU FICHIER (aucune ligne individuelle) :\n" + JSON.stringify(summary),
-      maxTokens: 5000,
+      maxTokens: 16000,
     };
   }
 
@@ -294,7 +294,7 @@ Schéma JSON attendu :
 }
 `,
       user: "BRIEF DE CONCEPTION WEB :\n" + JSON.stringify(brief),
-      maxTokens: 6500,
+      maxTokens: 16000,
     };
   }
 
