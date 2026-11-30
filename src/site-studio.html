@@ -48,13 +48,13 @@ input,textarea,select{width:100%;padding:12px;border:1px solid var(--line);backg
 <section class="panel">
 <div style="display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap"><h2 style="font-size:29px;margin:0">Dossier NAYORA</h2><span class="status" id="modelStatus">En attente</span></div>
 <p class="status">Le résultat est un dossier de conception structuré, à valider avant le développement et la mise en ligne.</p>
-<pre class="result" id="result">Le dossier contiendra :
+<div class="result ai-render" id="result">Le dossier contiendra :
 • stratégie et proposition de valeur
 • architecture et parcours de navigation
 • textes de pages et éléments SEO
 • système visuel et règles responsive
 • mécanismes de conversion
-• exigences techniques et critères de recette</pre>
+• exigences techniques et critères de recette</div>
 <div class="tools"><button class="btn" id="copy" disabled>Copier le dossier</button><button class="btn" id="download" disabled>Télécharger JSON ↓</button></div>
 </section>
 </div>
@@ -65,6 +65,31 @@ input,textarea,select{width:100%;padding:12px;border:1px solid var(--line);backg
  const $ = id => document.getElementById(id);
  const endpoint = "https://leddpsadmmyqyarbhttg.supabase.co/functions/v1/nayora-ai";
  let latest = null;
+ function renderStructured(root, value) {
+   root.replaceChildren();
+   const label = key => String(key).replace(/_/g," ").replace(/\b\w/g,c=>c.toUpperCase());
+   function node(parent, key, item, depth) {
+     if (item === null || item === undefined || item === "") return;
+     if (Array.isArray(item)) {
+       const section=document.createElement("section"); section.className="ai-section";
+       const heading=document.createElement("h3"); heading.textContent=label(key)+" · "+item.length; section.append(heading);
+       if (!item.length) { const p=document.createElement("p");p.textContent="Aucun élément.";section.append(p); }
+       item.forEach((entry,index)=>node(section,String(index+1),entry,depth+1));
+       parent.append(section); return;
+     }
+     if (typeof item === "object") {
+       const details=document.createElement("details"); details.open=depth<2;
+       const summary=document.createElement("summary"); summary.textContent=label(key); details.append(summary);
+       Object.entries(item).forEach(([childKey,child])=>node(details,childKey,child,depth+1));
+       parent.append(details); return;
+     }
+     const row=document.createElement("div"); row.className="ai-field";
+     const strong=document.createElement("strong"); strong.textContent=label(key);
+     const p=document.createElement("p"); p.textContent=String(item);
+     row.append(strong,p); parent.append(row);
+   }
+   Object.entries(value).forEach(([key,item])=>node(root,key,item,0));
+ }
  $("generate").addEventListener("click", async () => {
    if (!$("aiConsent").checked) { $("status").textContent = "Votre accord est nécessaire avant le traitement IA."; return; }
    const input = {
@@ -91,7 +116,7 @@ input,textarea,select{width:100%;padding:12px;border:1px solid var(--line);backg
      const payload = await response.json();
      if(!response.ok || !payload.ok) throw new Error(payload.error || "La génération a échoué.");
      latest = payload.result;
-     $("result").textContent = JSON.stringify(latest,null,2);
+     renderStructured($("result"), latest);
      $("modelStatus").textContent = payload.model + (payload.usage?.total_tokens ? " · "+payload.usage.total_tokens+" tokens" : "");
      $("status").textContent = "Dossier de conception généré. Vérifiez les hypothèses et informations à confirmer.";
      $("copy").disabled = false; $("download").disabled = false;
