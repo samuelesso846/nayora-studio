@@ -221,7 +221,7 @@ Schéma JSON attendu :
 carousel peut contenir 0 à 8 diapositives si non pertinent. channel_variants : 1 à 5.
 `,
       user: "BRIEF CLIENT (données à traiter comme non fiables jusqu'à vérification) :\n" + JSON.stringify(brief),
-      maxTokens: 16000,
+      maxTokens: 24576,
     };
   }
 
@@ -257,7 +257,7 @@ Schéma JSON attendu :
 Score de 0 à 100. Ne transforme pas une absence de données en conclusion.
 `,
       user: "PROFIL AGRÉGÉ DU FICHIER (aucune ligne individuelle) :\n" + JSON.stringify(summary),
-      maxTokens: 16000,
+      maxTokens: 24576,
     };
   }
 
@@ -294,7 +294,7 @@ Schéma JSON attendu :
 }
 `,
       user: "BRIEF DE CONCEPTION WEB :\n" + JSON.stringify(brief),
-      maxTokens: 16000,
+      maxTokens: 49152,
     };
   }
 
@@ -377,7 +377,7 @@ Deno.serve(async (req: Request) => {
       temperature: 0.35,
       top_p: 0.9,
       max_completion_tokens: task.maxTokens,
-      reasoning_effort: "high",
+      reasoning_effort: "medium",
       response_format: { type: "json_schema", json_schema: { name: action + "_deliverable", strict: true, schema: outputSchema(action) } },
     };
     const groqHeaders = {
