@@ -107,7 +107,24 @@ Deno.serve(async (req) => {
       }),
     });
     if (!insertResponse.ok) {
-      // Do not log request content or personal data.
+      // Log only structured database diagnostics, never submitted personal data.
+      const rawError = await insertResponse.text();
+      let diagnostic: Record<string, unknown> = {};
+      try {
+        const parsed = JSON.parse(rawError);
+        diagnostic = {
+          code: parsed.code,
+          message: parsed.message,
+          details: parsed.details,
+          hint: parsed.hint,
+        };
+      } catch {
+        diagnostic = { message: "Supabase returned a non-JSON error response." };
+      }
+      console.error("BRIEF_INSERT_ERROR", {
+        status: insertResponse.status,
+        ...diagnostic,
+      });
       return json({ ok: false, error: "L'enregistrement a échoué. Réessayez dans quelques instants." }, 503, origin);
     }
     const rows = await insertResponse.json();
