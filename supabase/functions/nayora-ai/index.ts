@@ -152,6 +152,27 @@ function outputSchema(action: string): JsonRecord {
   throw new Error("Unsupported output schema");
 }
 
+
+function matchesSchema(value: unknown, schema: any): boolean {
+  if (schema.enum && !schema.enum.includes(value)) return false;
+  if (schema.type === "string") return typeof value === "string";
+  if (schema.type === "integer") return Number.isInteger(value);
+  if (schema.type === "boolean") return typeof value === "boolean";
+  if (schema.type === "array") {
+    return Array.isArray(value) && value.every((item) => matchesSchema(item, schema.items));
+  }
+  if (schema.type === "object") {
+    if (!isRecord(value)) return false;
+    const required: string[] = schema.required || [];
+    if (required.some((key) => !(key in value))) return false;
+    if (schema.additionalProperties === false &&
+        Object.keys(value).some((key) => !(key in (schema.properties || {})))) return false;
+    return Object.entries(schema.properties || {}).every(([key, child]) =>
+      matchesSchema(value[key], child));
+  }
+  return true;
+}
+
 function buildTask(action: string, input: JsonRecord): { system: string; user: string; maxTokens: number } | null {
   const shared = `
 RÈGLES NON NÉGOCIABLES :
@@ -347,26 +368,45 @@ Deno.serve(async (req: Request) => {
     }
     if (await rate.json() !== true) return reply({ ok: false, error: "Trop de générations rapprochées. Réessayez dans une minute." }, 429, origin);
 
-    const groqResponse = await fetch(GROQ_URL, {
+    const groqPayload = {
+      model: MODEL,
+      messages: [
+        { role: "system", content: task.system },
+        { role: "user", content: task.user },
+      ],
+      temperature: 0.35,
+      top_p: 0.9,
+      max_completion_tokens: task.maxTokens,
+      reasoning_effort: "high",
+      response_format: { type: "json_schema", json_schema: { name: action + "_deliverable", strict: true, schema: outputSchema(action) } },
+    };
+    const groqHeaders = {
+      "Authorization": "Bearer " + apiKey,
+      "Content-Type": "application/json",
+    };
+    let groqResponse = await fetch(GROQ_URL, {
       method: "POST",
-      headers: {
-        "Authorization": "Bearer " + apiKey,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        model: MODEL,
-        messages: [
-          { role: "system", content: task.system },
-          { role: "user", content: task.user },
-        ],
-        temperature: 0.35,
-        top_p: 0.9,
-        max_completion_tokens: task.maxTokens,
-        reasoning_effort: "high",
-        response_format: { type: "json_schema", json_schema: { name: action + "_deliverable", strict: true, schema: outputSchema(action) } },
-      }),
+      headers: groqHeaders,
+      body: JSON.stringify(groqPayload),
       signal: AbortSignal.timeout(90000),
     });
+
+    if (!groqResponse.ok) {
+      const firstErrorBody = await groqResponse.text();
+      let firstErrorCode = "";
+      try { firstErrorCode = JSON.parse(firstErrorBody)?.error?.code || ""; } catch { /* keep original error */ }
+      if (groqResponse.status === 400 && firstErrorCode === "json_validate_failed") {
+        console.warn("NAYORA_AI_SCHEMA_FALLBACK", { action, model: MODEL });
+        groqResponse = await fetch(GROQ_URL, {
+          method: "POST",
+          headers: groqHeaders,
+          body: JSON.stringify({ ...groqPayload, response_format: { type: "json_object" } }),
+          signal: AbortSignal.timeout(90000),
+        });
+      } else {
+        console.error("NAYORA_AI_GROQ_ERROR", { status: groqResponse.status, body: firstErrorBody.slice(0, 1200) });
+      }
+    }
 
     if (!groqResponse.ok) {
       const errorBody = await groqResponse.text();
@@ -394,7 +434,10 @@ Deno.serve(async (req: Request) => {
       console.error("NAYORA_AI_INVALID_JSON", { model: completion?.model || MODEL });
       return reply({ ok: false, error: "Le résultat généré n'a pas passé le contrôle de structure." }, 502, origin);
     }
-    if (!isRecord(result)) return reply({ ok: false, error: "Structure de résultat invalide." }, 502, origin);
+    if (!matchesSchema(result, outputSchema(action))) {
+      console.error("NAYORA_AI_SCHEMA_MISMATCH", { action, model: completion?.model || MODEL });
+      return reply({ ok: false, error: "Le livrable généré ne respecte pas la structure attendue. Relancez la génération." }, 502, origin);
+    }
 
     return reply({
       ok: true,
