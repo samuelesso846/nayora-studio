@@ -69,10 +69,11 @@ Deno.serve(async (req) => {
     return json({ ok: false, error: "Vérifiez les champs obligatoires et votre consentement." }, 422, origin);
   }
 
-  const supabaseUrl = Deno.env.get("SUPABASE_URL");
+  const supabaseUrl = Deno.env.get("URL");
   const serviceKey = Deno.env.get("SERVICE_ROLE_KEY");
   const rateSalt = Deno.env.get("RATE_LIMIT_SALT");
   if (!supabaseUrl || !serviceKey || !rateSalt) {
+    console.error("BRIEF_CONFIG_ERROR", { URL: !!supabaseUrl, SERVICE_ROLE_KEY: !!serviceKey, RATE_LIMIT_SALT: !!rateSalt });
     return json({ ok: false, error: "Le service de réception n'est pas encore configuré." }, 503, origin);
   }
 
@@ -93,6 +94,7 @@ Deno.serve(async (req) => {
       body: JSON.stringify({ p_ip_hash: ipHash, p_bucket: bucket, p_limit: 5 }),
     });
     if (!limitResponse.ok) {
+      console.error("BRIEF_RATE_LIMIT_ERROR", { status: limitResponse.status, body: (await limitResponse.text()).slice(0, 1000) });
       return json({ ok: false, error: "Le contrôle de sécurité est momentanément indisponible." }, 503, origin);
     }
     const allowed = await limitResponse.json();
@@ -131,7 +133,8 @@ Deno.serve(async (req) => {
     const reference = rows?.[0]?.reference;
     if (!reference) return json({ ok: false, error: "Réponse d'enregistrement invalide." }, 502, origin);
     return json({ ok: true, reference }, 201, origin);
-  } catch {
+  } catch (error) {
+    console.error("BRIEF_FUNCTION_ERROR", { message: error instanceof Error ? error.message : "Unknown runtime error" });
     return json({ ok: false, error: "Service temporairement indisponible. Réessayez." }, 503, origin);
   }
 });
