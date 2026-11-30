@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b211c">
+<title>Site Studio — NAYORA</title>
+<meta name="description" content="Concevez l’architecture, le contenu et les spécifications de votre site vitrine avec NAYORA Studio.">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--n:#0b211c;--f:#173b30;--p:#f4f1e9;--g:#c5a36b;--i:#182820;--m:#68756d;--line:#d9ddd5}
+*{box-sizing:border-box}body{margin:0;background:var(--p);color:var(--i);font:14px/1.65 'DM Sans',sans-serif}
+.top{background:var(--n);color:white;padding:18px max(22px,6vw);display:flex;justify-content:space-between;align-items:center}.top a{color:white;text-decoration:none}.brand{font-weight:700;letter-spacing:.18em}.brand small{display:block;color:var(--g);font-size:9px}
+.wrap{max-width:1200px;margin:auto;padding:48px 24px}.eyebrow{font-size:10px;letter-spacing:.16em;color:#927e5b;font-weight:700}
+h1,h2{font:clamp(36px,5vw,58px)/1.08 'Playfair Display',serif;margin:10px 0 16px}.lead{color:var(--m);max-width:800px}
+.layout{display:grid;grid-template-columns:.85fr 1.15fr;gap:26px;align-items:start;margin-top:30px}.panel{background:white;padding:24px;box-shadow:0 16px 40px #10251a0c}.field{margin:13px 0}.field label{display:block;font-size:11px;font-weight:700;margin-bottom:6px}
+input,textarea,select{width:100%;padding:12px;border:1px solid var(--line);background:#fbfcf9;font:inherit;font-size:13px;color:var(--i)}textarea{min-height:82px;resize:vertical}
+.btn{background:var(--n);color:white;padding:12px 16px;border:0;font-weight:700;cursor:pointer}.gold{background:var(--g);color:#17251d}.btn:disabled{opacity:.55;cursor:wait}
+.tools{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}.status{font-size:12px;color:var(--m)}.result{background:#f5f2eb;padding:18px;margin-top:15px;white-space:pre-wrap;overflow-wrap:anywhere;min-height:280px;font:12px/1.65 ui-monospace,monospace;overflow:auto}
+.consent{display:flex;gap:9px;align-items:flex-start;font-size:11px;margin:18px 0}.consent input{width:auto;margin-top:4px}
+.footer{background:var(--n);color:#d7dfd7;padding:24px;text-align:center;font-size:11px}
+@media(max-width:760px){.layout{grid-template-columns:1fr}.wrap{padding-top:30px}.panel{padding:17px}}
+</style>
+</head>
+<body>
+<header class="top"><a class="brand" href="/">NAYORA<small>STUDIO · SITE ARCHITECTURE LAB</small></a><a href="/">← Retour au studio</a></header>
+<main class="wrap">
+<p class="eyebrow">03 / CRÉATION DE SITES VITRINES</p>
+<h1>Un site conçu autour de votre activité, pas un modèle générique.</h1>
+<p class="lead">Définissez votre offre, votre public et votre objectif. Le moteur construit un dossier de conception exploitable : positionnement, arborescence, contenus de page, direction artistique, conversion, SEO, accessibilité et critères de recette. Aucun fait commercial n’est inventé.</p>
+<div class="layout">
+<section class="panel">
+<h2 style="font-size:29px">Brief de conception</h2>
+<div class="field"><label for="brand">Nom de l’entreprise / marque *</label><input id="brand" placeholder="Ex. : Maison Amani"></div>
+<div class="field"><label for="industry">Secteur d’activité</label><input id="industry" placeholder="Immobilier, conseil, santé, commerce…"></div>
+<div class="field"><label for="offer">Offre et proposition de valeur *</label><textarea id="offer" placeholder="Que vendez-vous ? À qui ? Quel problème résolvez-vous ? Quels éléments vous différencient ?"></textarea></div>
+<div class="field"><label for="audience">Public cible principal *</label><textarea id="audience" placeholder="Profil, besoins, objections, zone géographique…"></textarea></div>
+<div class="field"><label for="market">Marché / zone desservie</label><input id="market" placeholder="Togo, Afrique francophone, France…"></div>
+<div class="field"><label for="objective">Objectif prioritaire du site *</label><input id="objective" placeholder="Demandes de devis, rendez-vous, appels, ventes…"></div>
+<div class="field"><label for="pagesWanted">Pages souhaitées</label><input id="pagesWanted" value="Accueil, Services, À propos, Réalisations, Contact"></div>
+<div class="field"><label for="references">Références et préférences visuelles</label><textarea id="references" placeholder="Sites de référence, ambiance, couleurs, éléments à éviter…"></textarea></div>
+<div class="field"><label for="assets">Éléments disponibles</label><textarea id="assets" placeholder="Logo, photos, textes, catalogue, témoignages vérifiables…"></textarea></div>
+<div class="field"><label for="constraints">Contraintes techniques et fonctionnelles</label><textarea id="constraints" placeholder="Langues, formulaire, WhatsApp, réservation, CMS, budget, délai…"></textarea></div>
+<div class="field"><label for="contact">Coordonnées et CTA de contact</label><input id="contact" placeholder="Téléphone, e-mail, WhatsApp, adresse…"></div>
+<label class="consent"><input id="aiConsent" type="checkbox"><span>J’autorise l’envoi de ce brief à Groq, prestataire IA de NAYORA, pour générer le dossier de conception. Ne saisissez aucune donnée personnelle sensible ni information confidentielle.</span></label>
+<button class="btn gold" id="generate">Générer le dossier de conception ↗</button>
+<p class="status" id="status" role="status" aria-live="polite">Les champs marqués d’un astérisque sont obligatoires.</p>
+</section>
+<section class="panel">
+<div style="display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap"><h2 style="font-size:29px;margin:0">Dossier NAYORA</h2><span class="status" id="modelStatus">En attente</span></div>
+<p class="status">Le résultat est un dossier de conception structuré, à valider avant le développement et la mise en ligne.</p>
+<pre class="result" id="result">Le dossier contiendra :
+• stratégie et proposition de valeur
+• architecture et parcours de navigation
+• textes de pages et éléments SEO
+• système visuel et règles responsive
+• mécanismes de conversion
+• exigences techniques et critères de recette</pre>
+<div class="tools"><button class="btn" id="copy" disabled>Copier le dossier</button><button class="btn" id="download" disabled>Télécharger JSON ↓</button></div>
+</section>
+</div>
+</main>
+<footer class="footer">NAYORA Studio · Conception web stratégique, contenu et expérience utilisateur</footer>
+<script>
+(() => {
+ const $ = id => document.getElementById(id);
+ const endpoint = "https://leddpsadmmyqyarbhttg.supabase.co/functions/v1/nayora-ai";
+ let latest = null;
+ $("generate").addEventListener("click", async () => {
+   if (!$("aiConsent").checked) { $("status").textContent = "Votre accord est nécessaire avant le traitement IA."; return; }
+   const input = {
+     brand: $("brand").value.trim(),
+     industry: $("industry").value.trim(),
+     offer: $("offer").value.trim(),
+     audience: $("audience").value.trim(),
+     market: $("market").value.trim(),
+     objective: $("objective").value.trim(),
+     pagesWanted: $("pagesWanted").value.split(",").map(v=>v.trim()).filter(Boolean),
+     references: $("references").value.trim(),
+     assets: $("assets").value.trim(),
+     constraints: $("constraints").value.trim(),
+     contact: $("contact").value.trim()
+   };
+   if (!input.brand || !input.offer || !input.audience || !input.objective) {
+     $("status").textContent = "Complétez les quatre champs obligatoires."; return;
+   }
+   const button = $("generate");
+   button.disabled = true; button.textContent = "Architecture et rédaction en cours…";
+   $("status").textContent = "Analyse du brief, conception UX, rédaction et contrôle de cohérence.";
+   try {
+     const response = await fetch(endpoint,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action:"site",consent:true,input})});
+     const payload = await response.json();
+     if(!response.ok || !payload.ok) throw new Error(payload.error || "La génération a échoué.");
+     latest = payload.result;
+     $("result").textContent = JSON.stringify(latest,null,2);
+     $("modelStatus").textContent = payload.model + (payload.usage?.total_tokens ? " · "+payload.usage.total_tokens+" tokens" : "");
+     $("status").textContent = "Dossier de conception généré. Vérifiez les hypothèses et informations à confirmer.";
+     $("copy").disabled = false; $("download").disabled = false;
+   } catch(error) { $("status").textContent = error.message || "Erreur pendant la génération."; }
+   finally { button.disabled = false; button.textContent = "Générer le dossier de conception ↗"; }
+ });
+ $("copy").addEventListener("click",async()=>{if(!latest)return;await navigator.clipboard.writeText(JSON.stringify(latest,null,2));$("status").textContent="Dossier copié.";});
+ $("download").addEventListener("click",()=>{if(!latest)return;const blob=new Blob([JSON.stringify(latest,null,2)],{type:"application/json"});const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="nayora-dossier-site.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);});
+})();
+</script>
+</body>
+</html>
