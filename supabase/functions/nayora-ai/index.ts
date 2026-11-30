@@ -46,6 +46,112 @@ async function sha256(value: string): Promise<string> {
   return [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, "0")).join("");
 }
 
+const STR = { type: "string" };
+const STRINGS = { type: "array", items: STR };
+function OBJECT(properties: Record<string, unknown>) {
+  return {
+    type: "object",
+    properties,
+    required: Object.keys(properties),
+    additionalProperties: false,
+  };
+}
+function ARRAY(items: unknown) {
+  return { type: "array", items };
+}
+function outputSchema(action: string): JsonRecord {
+  const visual = OBJECT({
+    concept: STR, composition: STR, palette: STRINGS, typography: STR,
+    imagery: STR, avoid: STRINGS,
+  });
+  if (action === "content") return OBJECT({
+    campaign_strategy: OBJECT({
+      positioning: STR, core_insight: STR, angle: STR, promise: STR,
+      proof_points: STRINGS, assumptions: STRINGS,
+    }),
+    primary_asset: OBJECT({
+      format: STR, headline: STR, subheadline: STR, body: STR, cta: STR,
+      visual_direction: visual,
+    }),
+    channel_variants: ARRAY(OBJECT({
+      channel: STR, hook: STR, copy: STR, cta: STR, adaptation_note: STR,
+    })),
+    carousel: ARRAY(OBJECT({
+      slide: { type: "integer" }, role: STR, headline: STR, body: STR, visual_note: STR,
+    })),
+    publishing_plan: ARRAY(OBJECT({
+      day_or_stage: STR, asset: STR, objective: STR,
+    })),
+    quality_review: OBJECT({
+      clarity: { type: "integer" }, specificity: { type: "integer" },
+      brand_fit: { type: "integer" }, conversion_potential: { type: "integer" },
+      risks: STRINGS, improvements: STRINGS,
+    }),
+    questions_to_confirm: STRINGS,
+  });
+  if (action === "data") return OBJECT({
+    executive_summary: STR,
+    quality_score: OBJECT({
+      score: { type: "integer" },
+      level: { type: "string", enum: ["faible", "moyen", "bon", "excellent"] },
+      rationale: STR,
+    }),
+    findings: ARRAY(OBJECT({
+      dimension: STR,
+      severity: { type: "string", enum: ["critical", "high", "medium", "low", "info"] },
+      observation: STR, business_impact: STR, recommended_control: STR,
+    })),
+    remediation_plan: ARRAY(OBJECT({
+      priority: { type: "integer" }, action: STR, method: STR,
+      validation_test: STR, requires_business_rule: { type: "boolean" },
+    })),
+    analysis_plan: ARRAY(OBJECT({
+      question: STR, method: STR, required_fields: STRINGS, caveat: STR,
+    })),
+    governance: OBJECT({
+      sensitive_data_warning: STR, access_controls: STRINGS,
+      lineage_recommendations: STRINGS,
+    }),
+    limitations: STRINGS,
+    questions_to_confirm: STRINGS,
+  });
+  if (action === "site") return OBJECT({
+    project_strategy: OBJECT({
+      positioning: STR, value_proposition: STR, primary_conversion: STR,
+      secondary_conversion: STR, audience_segments: STRINGS,
+    }),
+    information_architecture: ARRAY(OBJECT({
+      page: STR, slug: STR, purpose: STR, primary_keyword: STR,
+      sections: ARRAY(OBJECT({
+        name: STR, objective: STR, content_brief: STR, cta: STR,
+      })),
+    })),
+    design_system: OBJECT({
+      art_direction: STR,
+      palette: ARRAY(OBJECT({ token: STR, value: STR, usage: STR })),
+      typography: ARRAY(OBJECT({ role: STR, font_direction: STR, usage: STR })),
+      layout_rules: STRINGS, imagery_direction: STRINGS,
+    }),
+    page_copy: ARRAY(OBJECT({
+      page: STR, seo_title: STR, meta_description: STR,
+      hero_title: STR, hero_subtitle: STR,
+      sections: ARRAY(OBJECT({ heading: STR, copy: STR, cta: STR })),
+    })),
+    conversion_system: OBJECT({
+      primary_cta: STR, lead_capture_fields: STRINGS,
+      trust_elements: STRINGS, follow_up_flow: STRINGS,
+    }),
+    technical_spec: OBJECT({
+      responsive_rules: STRINGS, accessibility_requirements: STRINGS,
+      performance_budget: STRINGS, seo_requirements: STRINGS,
+      analytics_events: STRINGS,
+    }),
+    content_gaps: STRINGS,
+    acceptance_criteria: STRINGS,
+  });
+  throw new Error("Unsupported output schema");
+}
+
 function buildTask(action: string, input: JsonRecord): { system: string; user: string; maxTokens: number } | null {
   const shared = `
 RÈGLES NON NÉGOCIABLES :
@@ -257,7 +363,7 @@ Deno.serve(async (req: Request) => {
         top_p: 0.9,
         max_completion_tokens: task.maxTokens,
         reasoning_effort: "high",
-        response_format: { type: "json_object" },
+        response_format: { type: "json_schema", json_schema: { name: action + "_deliverable", strict: true, schema: outputSchema(action) } },
       }),
       signal: AbortSignal.timeout(90000),
     });
