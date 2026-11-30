@@ -5,13 +5,38 @@
 <div class="field"><label for="tone">Ton de marque</label><select id="tone"><option>Premium, précis et humain</option><option>Institutionnel et rassurant</option><option>Direct et commercial</option><option>Pédagogique et expert</option><option>Chaleureux et accessible</option></select></div>
 <div class="field"><label for="constraints">Contraintes et éléments obligatoires</label><textarea id="constraints" placeholder="Mots à éviter, mentions légales, dimensions, offre limitée…"></textarea></div>
 <label style="display:flex;gap:9px;align-items:flex-start;font-size:11px;margin:16px 0"><input id="aiConsent" type="checkbox" style="width:auto;margin-top:3px"><span>J’autorise l’envoi de ce brief à Groq, prestataire IA de NAYORA, pour générer le livrable. Ne saisissez aucune donnée personnelle ou confidentielle.</span></label>
-<button class="btn gold" id="render">Actualiser le visuel ↗</button><p class="note">Utilisez des données fictives pour cette démonstration. Vérifiez droits d'image, prix et caractéristiques avant publication.</p></section><section><div class="preview"><div class="canvasbox"><canvas id="art" width="1080" height="1350"></canvas></div><div class="tools"><button class="btn" id="download">Télécharger PNG ↓</button><button class="btn gold" id="copy">Copier la légende</button></div></div><div class="output" id="caption"></div></section></div><section class="panel" id="aiPanel"><div class="toolbar" style="justify-content:space-between"><h2 style="font-size:30px;margin:0">Production éditoriale assistée par IA</h2><span class="status" id="aiStatus">En attente du brief.</span></div><div class="tools"><button class="btn gold" id="generateAI">Générer le livrable professionnel ↗</button><button class="btn" id="copyAI" disabled>Copier le résultat</button><button class="btn" id="downloadAI" disabled>Télécharger JSON ↓</button></div><pre class="output" id="aiResult" style="white-space:pre-wrap;overflow-wrap:anywhere;min-height:100px">Le résultat structuré apparaîtra ici : stratégie, création principale, déclinaisons par canal, carrousel et contrôle qualité.</pre></section></main><footer class="footer">NAYORA Studio · Création de contenus professionnels</footer><script>
+<button class="btn gold" id="render">Actualiser le visuel ↗</button><p class="note">Utilisez des données fictives pour cette démonstration. Vérifiez droits d'image, prix et caractéristiques avant publication.</p></section><section><div class="preview"><div class="canvasbox"><canvas id="art" width="1080" height="1350"></canvas></div><div class="tools"><button class="btn" id="download">Télécharger PNG ↓</button><button class="btn gold" id="copy">Copier la légende</button></div></div><div class="output" id="caption"></div></section></div><section class="panel" id="aiPanel"><div class="toolbar" style="justify-content:space-between"><h2 style="font-size:30px;margin:0">Production éditoriale assistée par IA</h2><span class="status" id="aiStatus">En attente du brief.</span></div><div class="tools"><button class="btn gold" id="generateAI">Générer le livrable professionnel ↗</button><button class="btn" id="copyAI" disabled>Copier le résultat</button><button class="btn" id="downloadAI" disabled>Télécharger JSON ↓</button></div><div class="output ai-render" id="aiResult" style="min-height:100px">Le résultat structuré apparaîtra ici : stratégie, création principale, déclinaisons par canal, carrousel et contrôle qualité.</div></section></main><footer class="footer">NAYORA Studio · Création de contenus professionnels</footer><script>
 const $=id=>document.getElementById(id),c=$('art'),x=c.getContext('2d');function draw(){let brand=$('brand').value||'VOTRE MARQUE',title=$('title').value||'Votre offre, autrement',loc=$('loc').value,price=$('price').value,features=$('features').value,cta=$('cta').value;let g=x.createLinearGradient(0,0,1080,1350);g.addColorStop(0,'#274b3c');g.addColorStop(1,'#091b16');x.fillStyle=g;x.fillRect(0,0,1080,1350);x.fillStyle='#c5a36b';x.fillRect(72,80,95,5);x.fillStyle='#f4f1e9';x.font='700 30px Arial';x.fillText(brand.toUpperCase(),72,145);x.fillStyle='#d7c29c';x.font='600 18px Arial';x.fillText(loc.toUpperCase(),72,205);x.strokeStyle='#c5a36b';x.lineWidth=2;x.strokeRect(65,255,950,590);x.fillStyle='#e9e3d8';x.font='500 78px Georgia';let words=title.split(' '),line='',lines=[];for(let w of words){let t=line?line+' '+w:w;if(x.measureText(t).width>850&&line){lines.push(line);line=w}else line=t}if(line)lines.push(line);lines.slice(0,3).forEach((l,i)=>x.fillText(l,105,420+i*100));x.fillStyle='#c5a36b';x.fillRect(105,690,110,5);x.fillStyle='#f4f1e9';x.font='30px Arial';x.fillText(features.slice(0,55),105,770);x.fillStyle='#d9c49d';x.font='bold 36px Arial';x.fillText(price,72,970);x.fillStyle='#f4f1e9';x.font='bold 25px Arial';x.fillText(cta.toUpperCase(),72,1120);x.fillStyle='#c5a36b';x.fillRect(72,1165,936,2);x.fillStyle='#d4ddd5';x.font='20px Arial';x.fillText('NAYORA STUDIO · DÉMONSTRATION',72,1220);x.fillStyle='#9eaa9f';x.font='17px Arial';x.fillText('INFORMATIONS FICTIVES À VALIDER',72,1290);$('caption').textContent='LÉGENDE PROPOSÉE\n\n'+brand+' — '+title+'. '+features+'. '+price+'. '+loc+'. '+cta+'. Contactez-nous pour en savoir plus.'} $('render').onclick=draw;['brand','title','loc','price','features','cta'].forEach(id=>$(id).addEventListener('input',draw));$('download').onclick=()=>{let a=document.createElement('a');a.download='nayora-campagne.png';a.href=c.toDataURL('image/png');a.click()};$('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('caption').textContent);$('copy').textContent='Copiée ✓'}catch(e){$('copy').textContent='Copie indisponible'}};draw();</script>
 <script>
 (() => {
  const $ = (id) => document.getElementById(id);
  const endpoint = "https://leddpsadmmyqyarbhttg.supabase.co/functions/v1/nayora-ai";
  let latest = null;
+ function renderStructured(root, value) {
+   root.replaceChildren();
+   const label = key => String(key).replace(/_/g," ").replace(/\b\w/g,c=>c.toUpperCase());
+   function node(parent, key, item, depth) {
+     if (item === null || item === undefined || item === "") return;
+     if (Array.isArray(item)) {
+       const section=document.createElement("section"); section.className="ai-section";
+       const heading=document.createElement("h3"); heading.textContent=label(key)+" · "+item.length; section.append(heading);
+       if (!item.length) { const p=document.createElement("p");p.textContent="Aucun élément.";section.append(p); }
+       item.forEach((entry,index)=>node(section,String(index+1),entry,depth+1));
+       parent.append(section); return;
+     }
+     if (typeof item === "object") {
+       const details=document.createElement("details"); details.open=depth<2;
+       const summary=document.createElement("summary"); summary.textContent=label(key); details.append(summary);
+       Object.entries(item).forEach(([childKey,child])=>node(details,childKey,child,depth+1));
+       parent.append(details); return;
+     }
+     const row=document.createElement("div"); row.className="ai-field";
+     const strong=document.createElement("strong"); strong.textContent=label(key);
+     const p=document.createElement("p"); p.textContent=String(item);
+     row.append(strong,p); parent.append(row);
+   }
+   Object.entries(value).forEach(([key,item])=>node(root,key,item,0));
+ }
  const status = $("aiStatus"), output = $("aiResult"), generate = $("generateAI");
  generate.addEventListener("click", async () => {
    if (!$("aiConsent").checked) { status.textContent = "Cochez l’accord de traitement IA avant de continuer."; return; }
@@ -40,7 +65,7 @@ const $=id=>document.getElementById(id),c=$('art'),x=c.getContext('2d');function
      const payload = await response.json();
      if (!response.ok || !payload.ok) throw new Error(payload.error || "La génération a échoué.");
      latest = payload.result;
-     output.textContent = JSON.stringify(latest, null, 2);
+     renderStructured(output, latest);
      status.textContent = "Livrable généré · " + payload.model + (payload.usage?.total_tokens ? " · " + payload.usage.total_tokens + " tokens" : "");
      $("copyAI").disabled = false; $("downloadAI").disabled = false;
    } catch (error) {
