@@ -396,6 +396,10 @@ Deno.serve(async (req: Request) => {
       let firstErrorCode = "";
       try { firstErrorCode = JSON.parse(firstErrorBody)?.error?.code || ""; } catch { /* keep original error */ }
       if (groqResponse.status === 400 && firstErrorCode === "json_validate_failed") {
+        console.error("NAYORA_AI_GROQ_SCHEMA_ERROR", {
+          action, model: MODEL, status: groqResponse.status,
+          body: firstErrorBody.slice(0, 1600),
+        });
         console.warn("NAYORA_AI_SCHEMA_FALLBACK", { action, model: MODEL });
         groqResponse = await fetch(GROQ_URL, {
           method: "POST",
@@ -403,8 +407,20 @@ Deno.serve(async (req: Request) => {
           body: JSON.stringify({ ...groqPayload, response_format: { type: "json_object" } }),
           signal: AbortSignal.timeout(90000),
         });
+        if (!groqResponse.ok) {
+          const fallbackErrorBody = await groqResponse.text();
+          console.error("NAYORA_AI_GROQ_FALLBACK_ERROR", {
+            action, model: MODEL, status: groqResponse.status,
+            body: fallbackErrorBody.slice(0, 1600),
+          });
+          groqResponse = new Response(fallbackErrorBody, {
+            status: groqResponse.status,
+            statusText: groqResponse.statusText,
+            headers: groqResponse.headers,
+          });
+        }
       } else {
-        console.error("NAYORA_AI_GROQ_ERROR", { status: groqResponse.status, body: firstErrorBody.slice(0, 1200) });
+        console.error("NAYORA_AI_GROQ_ERROR", { action, model: MODEL, status: groqResponse.status, body: firstErrorBody.slice(0, 1600) });
       }
     }
 
