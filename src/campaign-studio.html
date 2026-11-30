@@ -74,17 +74,9 @@ const $=id=>document.getElementById(id),c=$('art'),x=c.getContext('2d');function
      generate.disabled = false; generate.textContent = "Générer le livrable professionnel ↗";
    }
  });
- $("copyAI").addEventListener("click", async () => {
-   if (!latest) return;
-   await navigator.clipboard.writeText(JSON.stringify(latest, null, 2));
-   status.textContent = "Résultat copié.";
- });
- $("downloadAI").addEventListener("click", () => {
-   if (!latest) return;
-   const blob = new Blob([JSON.stringify(latest, null, 2)], {type:"application/json"});
-   const url = URL.createObjectURL(blob), a = document.createElement("a");
-   a.href = url; a.download = "nayora-livrable-editorial.json"; a.click();
-   setTimeout(() => URL.revokeObjectURL(url), 1000);
- });
+ async function copyText(text){if(navigator.clipboard&&window.isSecureContext){try{await navigator.clipboard.writeText(text);return true}catch(e){}}const t=document.createElement("textarea");t.value=text;t.setAttribute("readonly","");t.style.position="fixed";t.style.opacity="0";document.body.appendChild(t);t.select();let ok=false;try{ok=document.execCommand("copy")}catch(e){}t.remove();return ok}
+ function downloadBlob(name,blob){const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=name;a.style.display="none";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000)}
+ $("copyAI").addEventListener("click", async () => {if(!latest)return;try{status.textContent=await copyText(JSON.stringify(latest,null,2))?"Résultat copié dans le presse-papiers.":"Copie bloquée par le navigateur. Copiez le résultat manuellement."}catch(e){status.textContent="Échec de la copie : "+e.message}});
+ $("downloadAI").addEventListener("click", () => {if(!latest)return;try{downloadBlob("nayora-livrable-editorial.json",new Blob([JSON.stringify(latest,null,2)],{type:"application/json;charset=utf-8"}));status.textContent="Téléchargement préparé : nayora-livrable-editorial.json"}catch(e){status.textContent="Échec du téléchargement : "+e.message}});
 })();
 </script></body></html>
